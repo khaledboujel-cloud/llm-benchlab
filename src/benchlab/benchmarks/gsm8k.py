@@ -63,7 +63,7 @@ def _verify(path: Path) -> None:
         path.unlink(missing_ok=True)
         raise BenchmarkError(
             f"GSM8K at {path} has SHA-256 {digest}, expected {DATASET_SHA256}; "
-            "the file was moved aside, rerun to download it again"
+            "the file was deleted, rerun to download it again"
         )
 
 
@@ -103,7 +103,7 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 class GSM8KBenchmark:
     name = "gsm8k"
-    version = "test-3730d312"
+    version = f"test-{DATASET_SHA256[:8]}"
     description = "Grade-school math word problems, 1,319 test items"
     metric_name = "accuracy"
     license = DATASET_LICENSE
