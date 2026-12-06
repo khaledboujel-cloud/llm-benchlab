@@ -1,0 +1,4 @@
+{"question": "Tom has 5 apples and buys 7 more. How many apples does he have?", "answer": "Tom starts with 5 apples and buys 7.\n5 + 7 = <<5+7=12>>12\n#### 12"}
+{"question": "A pack of 4 pens costs 6 dollars. How much do 8 packs cost?", "answer": "One pack costs 6 dollars, so 8 packs cost 8 * 6 = <<8*6=48>>48.\n#### 48"}
+{"question": "There are 20 students in a class. 8 leave, then 3 join. How many students are there now?", "answer": "20 - 8 = <<20-8=12>>12, then 12 + 3 = <<12+3=15>>15.\n#### 15"}
+{"question": "A train travels at 60 km/h for 3 hours. How far does it travel?", "answer": "Distance is speed times time: 60 * 3 = <<60*3=180>>180 km.\n#### 180"}
