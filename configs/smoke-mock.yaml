@@ -1,0 +1,30 @@
+run:
+  label: smoke-mock
+  workdir: runs
+
+model:
+  type: mock
+  name: mock-fixed-b
+  label: Mock (always B)
+  params:
+    strategy: fixed
+    response: "B"
+
+benchmark:
+  name: smoke
+
+generation:
+  temperature: 0.0
+  max_tokens: 64
+  seed: 0
+
+execution:
+  concurrency: 4
+  requests_per_second: 50
+  timeout_s: 10
+  max_attempts: 2
+  backoff_base_s: 0.05
+  backoff_max_s: 0.2
+
+cache:
+  path: .benchlab/cache.sqlite3

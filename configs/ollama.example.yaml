@@ -1,0 +1,33 @@
+# Local models through Ollama's OpenAI-compatible endpoint.
+#   ollama pull llama3.2:3b
+#   benchlab run configs/ollama.example.yaml
+run:
+  label: smoke-ollama
+  workdir: runs
+
+model:
+  type: openai_compatible
+  name: llama3.2:3b
+  label: Llama 3.2 3B (Ollama)
+  params:
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+
+benchmark:
+  name: smoke
+
+generation:
+  temperature: 0.0
+  max_tokens: 128
+  seed: 0
+
+execution:
+  concurrency: 2
+  requests_per_second: 2
+  timeout_s: 180
+  max_attempts: 2
+  backoff_base_s: 1
+  backoff_max_s: 10
+
+cache:
+  path: .benchlab/cache.sqlite3
