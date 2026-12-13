@@ -50,3 +50,16 @@ jobs:
         run: |
           benchlab run configs/smoke-mock.yaml --quiet
           benchlab list
+
+      - name: Serve the dashboard and read it back
+        run: |
+          benchlab dashboard --port 8123 --no-browser &
+          dashboard_pid=$!
+          for _ in $(seq 1 50); do
+            if curl -sf http://127.0.0.1:8123/api/runs -o /tmp/runs.json; then break; fi
+            sleep 0.2
+          done
+          curl -sf http://127.0.0.1:8123/ | grep -q "llm-benchlab"
+          curl -sf http://127.0.0.1:8123/ | grep -q "95% CI"
+          curl -sf http://127.0.0.1:8123/api/runs | grep -q '"mean_score"'
+          kill "$dashboard_pid"

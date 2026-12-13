@@ -10,6 +10,7 @@ from pathlib import Path
 
 from benchlab import __version__
 from benchlab.config import load_config
+from benchlab.dashboard import serve as serve_dashboard
 from benchlab.errors import BenchlabError
 from benchlab.report import render_comparison, render_run_report
 from benchlab.runner import run_evaluation
@@ -49,6 +50,20 @@ def _build_parser() -> argparse.ArgumentParser:
     list_parser = sub.add_parser("list", help="list recent runs")
     list_parser.add_argument("--workdir", type=Path, default=Path("runs"))
     list_parser.add_argument("--limit", type=int, default=20)
+
+    dashboard_parser = sub.add_parser(
+        "dashboard", help="serve a local dashboard for the stored runs"
+    )
+    dashboard_parser.add_argument("--workdir", type=Path, default=Path("runs"))
+    dashboard_parser.add_argument(
+        "--host", default="127.0.0.1", help="bind address (default: loopback only)"
+    )
+    dashboard_parser.add_argument(
+        "--port", type=int, default=8000, help="port to listen on (0 picks a free one)"
+    )
+    dashboard_parser.add_argument(
+        "--no-browser", action="store_true", help="do not open a browser window"
+    )
     return parser
 
 
@@ -151,6 +166,21 @@ def _cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    try:
+        serve_dashboard(
+            args.workdir,
+            host=args.host,
+            port=args.port,
+            open_browser=not args.no_browser,
+        )
+    except OSError as exc:
+        raise BenchlabError(
+            f"cannot serve the dashboard on {args.host}:{args.port}: {exc}"
+        ) from exc
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -159,6 +189,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "report": _cmd_report,
         "compare": _cmd_compare,
         "list": _cmd_list,
+        "dashboard": _cmd_dashboard,
     }
     try:
         return handlers[args.command](args)

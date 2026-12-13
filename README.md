@@ -22,10 +22,10 @@ decision here is aimed at making an evaluation auditable after the fact.
 | Scoring: multiple choice, numeric, exact match, token F1, pass@k | done |
 | Bootstrap confidence intervals and paired significance tests | done |
 | Markdown report and paired comparison | done |
+| Local dashboard: ranking with intervals, cost curve, failure exploration, exports | done |
 | MMLU, ARC, TruthfulQA, HellaSwag, MATH, HumanEval, MBPP, IFEval | planned |
 | LLM-as-judge with position-bias controls | planned |
 | Custom JSONL benchmarks and an Elo arena | planned |
-| Dashboard (Streamlit or FastAPI + React) | planned, stack decision pending |
 | Docker sandbox for code execution | planned |
 
 This is milestone one, not a finished evaluation platform. Only two benchmarks
@@ -72,7 +72,11 @@ report: benchlab report 20261206T093004Z-a171d8
 ```bash
 benchlab report 20261206T093004Z-a171d8
 benchlab list
+benchlab dashboard
 ```
+
+`benchlab dashboard` prints a loopback URL; the page shows every run in the
+workspace, the one you just produced included.
 
 Running the same configuration again makes no model calls:
 
@@ -167,10 +171,11 @@ benchlab run <config.yaml> --resume RUN_ID # fill in missing items
 benchlab report RUN_ID                     # Markdown report to stdout
 benchlab compare RUN_A RUN_B               # paired bootstrap comparison
 benchlab list                              # recent runs
+benchlab dashboard                         # local dashboard for the stored runs
 ```
 
-All commands accept `--workdir` where relevant; `report`, `compare` and `list`
-default to `runs`.
+All commands accept `--workdir` where relevant; `report`, `compare`, `list`
+and `dashboard` default to `runs`.
 
 ## What is measured
 
@@ -200,6 +205,41 @@ scores and a centred bootstrap under the null hypothesis. Pairing matters:
 two independent intervals can overlap while the same model wins consistently on
 the same questions. Twelve items produce a very wide interval, which is the
 honest answer for twelve items.
+
+## Dashboard
+
+```bash
+benchlab dashboard                     # http://127.0.0.1:8000/
+benchlab dashboard --port 9000 --no-browser
+```
+
+One page for the runs already in the workspace, built so a number can be
+checked without reading a JSONL file:
+
+- a ranking table with the score, its 95% bootstrap interval, item count,
+  errors, cost and p50 latency per run;
+- a bar chart of the metric with the interval drawn as a whisker, because two
+  overlapping intervals are not a ranking;
+- a cost-performance scatter, shown only when at least two runs have both a
+  score and a price (the mock reports `$0`, so it says so instead of drawing an
+  empty plot);
+- the provenance of the selected run: model fingerprint, benchmark version,
+  config hash, git commit and dirty-tree flag;
+- every item with its prediction, expected answer, latency and the stored
+  response, plus a link that narrows the table to the failures;
+- exports: the Markdown report, a standalone HTML snapshot, and JSON
+  (`GET /api/runs`, `GET /api/runs/<run_id>`) for another tool.
+
+Runs produced with the mock adapter are labelled as such in the page: their
+score measures the harness, not a model.
+
+Why the standard library instead of Streamlit or FastAPI + React: the
+dashboard has to start on the machine that produced the runs, with the same
+`pip install -e .` and no front-end toolchain, and it must not become a second
+place where the numbers are computed. It renders the stored rows on the
+server, serves no JavaScript at all, and sends a
+`Content-Security-Policy: default-src 'none'; script-src 'none'` header, so a
+model response containing markup is displayed as text and can never run.
 
 ## Benchmarks and licences
 
@@ -265,7 +305,7 @@ directory the way you would treat a log file.
 ## Testing
 
 ```bash
-pytest                    # 128 tests
+pytest                    # 137 tests
 ruff check .              # lint
 ruff format --check .     # formatting
 ```
@@ -285,6 +325,9 @@ The suite covers the parts that silently corrupt results:
 - **Storage and reports**: round-trips, replacement, intervals, paired output,
   refusal to compare different benchmark versions.
 - **CLI**: run, report, list, compare, file output, exit codes.
+- **Dashboard**: pages rendered from a run the harness actually produced,
+  HTML escaping of model text, the mock warning, the failure filter, the JSON
+  endpoints and both exports, driven over real HTTP.
 
 A GitHub Actions matrix runs the suite and the linters on Python 3.11 through
 3.14.
@@ -307,12 +350,13 @@ The next milestones, in order, each with a measurable acceptance check:
 6. **Custom benchmarks** — JSONL plus YAML, schema validation, the same
    reporting path.
 7. **Arena** — pairwise comparisons with Elo/Bradley-Terry ratings.
-8. **Dashboard** — rankings with error bars, radar charts, cost-performance
-   curves, failure exploration, Markdown/HTML export. Streamlit is the likely
-   first choice; the decision is deliberately deferred until the data model is
-   stable.
-9. **More adapters** — Hugging Face local inference; the OpenAI-compatible
+8. **More adapters** — Hugging Face local inference; the OpenAI-compatible
    adapter already covers Ollama, vLLM and llama.cpp servers.
+
+Milestone 8 of the previous list, the dashboard, shipped in 0.2.0; see
+[Dashboard](#dashboard). A radar chart was deliberately left out: one metric
+per run drawn as a radar would imply a multi-axis comparison the data does not
+support.
 
 ## License
 

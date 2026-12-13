@@ -4,6 +4,32 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-13
+
+The results became browsable: a local dashboard renders the runs already in the
+workspace, and every score still carries its interval.
+
+### Added
+
+- `benchlab dashboard`: a loopback HTTP server over the run index, with a
+  ranking table (score, 95% bootstrap interval, items, errors, cost, p50
+  latency), a bar chart that draws the interval as a whisker, a
+  cost-performance scatter that only appears when two runs have a price,
+  per-run provenance, every item with its stored response and a failures
+  filter, and Markdown, standalone HTML and JSON exports.
+- `GET /api/runs` and `GET /api/runs/<run_id>` serve the same rows as JSON to
+  another tool.
+- Dashboard tests that drive the real HTTP surface against a run produced by
+  the harness, and a CI smoke step that serves the dashboard and reads it back.
+
+### Notes
+
+- The dashboard is standard library only. It renders on the server, serves no
+  JavaScript and sends a `script-src 'none'` content security policy, because
+  model responses are untrusted text.
+- Runs made with the mock adapter are labelled in the page; a mock score is a
+  property of the mock and is never presented as a capability measurement.
+
 ## [0.1.0] - 2026-12-06
 
 The harness, not the benchmark catalogue: one reproducible path from a YAML
